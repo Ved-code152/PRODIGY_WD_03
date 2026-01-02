@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tic Tac Toe Game</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 30px;
+            border-radius: 15px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            margin-bottom: 15px;
+        }
+
+        .mode-select {
+            margin-bottom: 15px;
+        }
+
+        select {
+            padding: 6px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+        }
+
+        .status {
+            margin: 15px 0;
+            font-size: 18px;
+            min-height: 24px;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .cell {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            font-size: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .cell:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .cell.disabled {
+            cursor: not-allowed;
+        }
+
+        .restart {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background-color: #17a2b8;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .restart:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <h1>❌ Tic Tac Toe ⭕</h1>
+
+    <div class="mode-select">
+        <label>Game Mode:</label>
+        <select id="mode" onchange="restartGame()">
+            <option value="pvp">Player vs Player</option>
+            <option value="ai">Player vs AI</option>
+        </select>
+    </div>
+
+    <div class="status" id="status">
+        Player X's turn
+    </div>
+
+    <div class="board" id="board">
+        <div class="cell" onclick="handleClick(0)"></div>
+        <div class="cell" onclick="handleClick(1)"></div>
+        <div class="cell" onclick="handleClick(2)"></div>
+        <div class="cell" onclick="handleClick(3)"></div>
+        <div class="cell" onclick="handleClick(4)"></div>
+        <div class="cell" onclick="handleClick(5)"></div>
+        <div class="cell" onclick="handleClick(6)"></div>
+        <div class="cell" onclick="handleClick(7)"></div>
+        <div class="cell" onclick="handleClick(8)"></div>
+    </div>
+
+    <button class="restart" onclick="restartGame()">Restart Game</button>
+</div>
+
+<script>
+    let board = ["", "", "", "", "", "", "", "", ""];
+    let currentPlayer = "X";
+    let gameActive = true;
+
+    const statusText = document.getElementById("status");
+    const cells = document.querySelectorAll(".cell");
+
+    const winConditions = [
+        [0,1,2], [3,4,5], [6,7,8],
+        [0,3,6], [1,4,7], [2,5,8],
+        [0,4,8], [2,4,6]
+    ];
+
+    function handleClick(index) {
+        if (!gameActive || board[index] !== "") return;
+
+        makeMove(index, currentPlayer);
+
+        if (checkWinner()) return;
+
+        if (document.getElementById("mode").value === "ai" && currentPlayer === "O") {
+            setTimeout(aiMove, 500);
+        }
+    }
+
+    function makeMove(index, player) {
+        board[index] = player;
+        cells[index].textContent = player;
+        cells[index].classList.add("disabled");
+
+        if (checkWinner()) return;
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Player ${currentPlayer}'s turn`;
+    }
+
+    function checkWinner() {
+        for (let condition of winConditions) {
+            const [a, b, c] = condition;
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                statusText.textContent = `🎉 Player ${board[a]} Wins!`;
+                gameActive = false;
+                return true;
+            }
+        }
+
+        if (!board.includes("")) {
+            statusText.textContent = "🤝 It's a Draw!";
+            gameActive = false;
+            return true;
+        }
+        return false;
+    }
+
+    function aiMove() {
+        if (!gameActive) return;
+
+        let emptyCells = board
+            .map((val, idx) => val === "" ? idx : null)
+            .filter(v => v !== null);
+
+        let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        makeMove(randomIndex, "O");
+    }
+
+    function restartGame() {
+        board = ["", "", "", "", "", "", "", "", ""];
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = "Player X's turn";
+        cells.forEach(cell => {
+            cell.textContent = "";
+            cell.classList.remove("disabled");
+        });
+    }
+</script>
+
+</body>
+</html>
